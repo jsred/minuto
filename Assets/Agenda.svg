@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="308" viewBox="0 0 720 308" role="img" aria-labelledby="title desc">
+  <title id="title">Minuto · En 8 min</title>
+  <desc id="desc">Example agenda. The design review starts at 10:00. Its submenu offers Google Meet, a link to copy and a shortcut to Google Calendar.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="720" height="308" rx="16"/></clipPath>
+    <linearGradient id="sky" x2=".85" y2="1">
+      <stop stop-color="#10285f"/><stop offset=".52" stop-color="#457ffb"/><stop offset="1" stop-color="#9bdfff"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="1" x2=".86" y2="0">
+      <stop stop-color="#021854"/><stop offset=".61" stop-color="#003ecc"/><stop offset="1" stop-color="#2ab5ff"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x2=".24" y2="1">
+      <stop stop-color="#c4f9ff"/><stop offset=".36" stop-color="#388fff"/><stop offset="1" stop-color="#00219f"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".35" y2="1">
+      <stop stop-color="#f7f9ff"/><stop offset="1" stop-color="#e0ebff"/>
+    </linearGradient>
+    <filter id="shade" x="-35%" y="-50%" width="170%" height="220%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <g id="video" stroke-width="1.5" stroke-linejoin="round" stroke="currentColor" fill="none">
+      <rect x="1" y="3" width="10" height="10" rx="2.5"/><path d="M11 6l4-2v8l-4-2"/>
+    </g>
+    <g id="clock" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <circle cx="8" cy="8" r="6.7"/><path d="M8 4v4l3 1.5"/>
+    </g>
+    <path id="arrow" d="M0 0l4 4-4 4" fill="none" stroke="#36466a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <g clip-path="url(#frame)" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#12203a" color="#12203a">
+    <rect width="720" height="308" fill="url(#sky)"/>
+    <path d="M0 152Q130 285 410 116T800-80V320H0Z" fill="url(#ribbon)"/>
+    <path d="M0 260C380 287 512 60 730 55V320H0Z" fill="url(#wave)"/>
+    <path d="M425 316C591 236 628 47 759 38V320Z" fill="url(#ribbon)"/>
+    <path d="M506 320C676 190 680 75 766 50V320Z" fill="url(#wave)"/>
+    <rect width="720" height="36" fill="#0c1d51" opacity=".58"/>
+    <rect x="144" y="3" width="114" height="30" rx="9" fill="#fff" opacity=".23"/>
+    <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.6">
+      <rect x="158" y="11" width="16" height="15" rx="3"/>
+      <path d="M158 16h16m-12-7v4m8-4v4m-8 6h.4m3.4 0h.4m3.4 0h.4m-8 3h.4m3.4 0h.4"/>
+      <path d="M577 15q9-8 18 0m-15 3q6-5 12 0m-9 3q3-2.5 6 0m-3 3h.1" stroke-width="2.2"/>
+      <rect x="611" y="12" width="22" height="12" rx="3" opacity=".7"/>
+      <rect x="613" y="14" width="16" height="8" rx="1" fill="white" stroke="none"/>
+      <path d="M636 17v2"/>
+    </g>
+    <g fill="#fff" font-weight="500"><text x="182" y="23">En 8 min</text><text x="654" y="23">09:52</text></g>
+    <rect x="54" y="52" width="310" height="243" rx="17" fill="#00123e" opacity=".48" filter="url(#shade)"/>
+    <rect x="54" y="41" width="310" height="244" rx="17" fill="url(#glass)" stroke="#fff"/>
+    <g font-weight="600" font-size="13" fill="#54617a">
+      <text x="72" y="66">Próxima reunión  ·  En 8 min</text>
+      <text x="72" y="159">Hoy  ·  viernes 18 de diciembre</text>
+    </g>
+    <use xlink:href="#video" x="72" y="79"/>
+    <text x="99" y="92">Revisión de diseño</text>
+    <path d="M75 108h6q2 0 2 2v6q0 2-2 2h-6q-2 0-2-2v-6q0-2 2-2m9 3 4-2v8l-4-2z"/>
+    <text x="99" y="118">Entrar a Google Meet</text>
+    <path d="M70 134H348m-278 133h278" stroke="#a9b9d4" stroke-width=".8"/>
+    <rect x="61" y="171" width="296" height="29" rx="7" fill="#bfcfe9"/>
+    <use xlink:href="#video" x="72" y="177"/>
+    <use xlink:href="#video" x="72" y="207"/>
+    <use xlink:href="#clock" x="72" y="237"/>
+    <text x="99" y="191">10:00</text><text x="153" y="191">Revisión de diseño</text>
+    <text x="99" y="221">11:30</text><text x="153" y="221">Planificación</text>
+    <text x="99" y="251">14:00</text><text x="153" y="251">Tiempo de foco</text>
+    <use xlink:href="#arrow" x="336" y="181"/><use xlink:href="#arrow" x="336" y="211"/><use xlink:href="#arrow" x="336" y="241"/>
+    <rect x="362" y="151" width="297" height="132" rx="16" fill="#001745" opacity=".53" filter="url(#shade)"/>
+    <rect x="362" y="142" width="297" height="132" rx="16" fill="url(#glass)" stroke="white"/>
+    <text x="380" y="165" font-size="13" font-weight="600" fill="#54617a">10:00 – 10:30  ·  Trabajo</text>
+    <rect x="368" y="174" width="285" height="30" rx="8" fill="#0868e8"/>
+    <path d="M383 184h6q2 0 2 2v6q0 2-2 2h-6q-2 0-2-2v-6q0-2 2-2m9 3 4-2v8l-4-2z" fill="#fff"/>
+    <text x="407" y="194" fill="#fff">Entrar a Google Meet</text>
+    <g fill="none" stroke="#12203a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="385" y="215" width="10" height="12" rx="2"/>
+      <path d="M382 222q-1.5 0-1.5-2v-7q0-2 2-2h5q2 0 2 1.5M382 254l12-12m-10 0h10v10"/>
+    </g>
+    <text x="407" y="224">Copiar enlace</text><text x="407" y="253">Ver día en Google Calendar</text>
+  </g>
+</svg>
