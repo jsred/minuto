@@ -107,6 +107,7 @@ final class Updates: UpdateService {
     app.service = service
     app.now = { now }
     app.defaults = UserDefaults(suiteName: name)!
+    app.defaults.set("es", forKey: "language")
     app.pasteboard = NSPasteboard.withUniqueName()
     defer {
       app.pasteboard.releaseGlobally()
@@ -118,6 +119,24 @@ final class Updates: UpdateService {
     precondition(store.requests == 1)
     app.menuWillOpen(menu)
     precondition(menu.item(withTitle: "Permitir lectura de eventos…") != nil)
+    func selectLanguage(_ menuTitle: String, _ language: String) {
+      let option = menu.item(withTitle: menuTitle)!.submenu!.item(withTitle: language)!
+      precondition(option.action == #selector(Minuto.changeLanguage) && option.target === app)
+      app.changeLanguage(option)
+      app.menuWillOpen(menu)
+    }
+    app.changeLanguage(NSMenuItem())
+    selectLanguage("Idioma", "English")
+    precondition(menu.item(withTitle: "Allow Minuto to Read Events…") != nil)
+    precondition(
+      menu.item(withTitle: "Language")!.submenu!.item(withTitle: "English")!.state == .on)
+    selectLanguage("Language", "System Default")
+    precondition(app.defaults.string(forKey: "language") == nil)
+    let system = Localization(nil)
+    precondition(system["Language"] == NSLocalizedString("Language", comment: ""))
+    let systemMenu = menu.item(withTitle: system["Language"])!.submenu!
+    precondition(systemMenu.item(withTitle: system["System Default"])!.state == .on)
+    selectLanguage(system["Language"], "Español")
     FixtureStore.access = .denied
     app.timer?.fire()
     app.menuWillOpen(menu)
@@ -160,6 +179,17 @@ final class Updates: UpdateService {
     precondition(!menu.items.contains { $0.title.hasSuffix("Viejo") })
     let tomorrow = menu.items.first { $0.title.hasPrefix("Mañana") }!.submenu!
     precondition(tomorrow.items.contains { $0.title.hasSuffix("Otro día") })
+    selectLanguage("Idioma", "English")
+    precondition(app.defaults.string(forKey: "language") == "en")
+    precondition(menu.item(withTitle: "Join Google Meet")?.representedObject as? URL == link)
+    precondition(menu.items.contains { $0.title.hasPrefix("In progress  ·  ") })
+    precondition(menu.items.contains { $0.title.hasSuffix("Untitled") })
+    precondition(menu.items.contains { $0.title == "All Day    Fiesta" })
+    precondition(menu.items.contains { $0.title.hasPrefix("Tomorrow") })
+    let details = menu.items.first { $0.title.hasSuffix("Reunión de prueba") && $0.hasSubmenu }!
+      .submenu!
+    precondition(details.item(withTitle: "Copy Link") != nil)
+    selectLanguage("Language", "Español")
     let row = menu.item(withTitle: "Calendarios")!.submenu!.item(withTitle: "Principal")!
     precondition(row.state == .on)
     app.toggle(row)

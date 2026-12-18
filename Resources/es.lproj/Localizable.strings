@@ -1,0 +1,33 @@
+"Untitled" = "Sin título";
+"All Day" = "Todo el día";
+"In progress" = "En curso";
+"In %ld min" = "En %ld min";
+"Tomorrow %@" = "Mañana %@";
+"Next meeting" = "Próxima reunión";
+"Next event" = "Próximo evento";
+"Today" = "Hoy";
+"Tomorrow" = "Mañana";
+"No more events today" = "Sin más eventos hoy";
+"No events" = "Sin eventos";
+"Join %@" = "Entrar a %@";
+"Copy Link" = "Copiar enlace";
+"View Day in Google Calendar" = "Ver día en Google Calendar";
+"Open Day in Google Calendar" = "Abrir día en Google Calendar";
+
+"Minuto · Calendar Access" = "Minuto · Acceso al calendario";
+"Allow Minuto to Read Events…" = "Permitir lectura de eventos…";
+"Enable Full Access for Minuto" = "Activá el acceso completo para Minuto";
+"Privacy & Security → Calendars" = "Privacidad y seguridad → Calendarios";
+"Minuto · Setup" = "Minuto · Configuración";
+"Select a calendar or enable Google in Internet Accounts." = "Elegí un calendario o activá Google en Cuentas de internet.";
+
+"Open Google Calendar" = "Abrir Google Calendar";
+"Calendars" = "Calendarios";
+"Restore Automatic Selection" = "Restablecer selección automática";
+"Internet Accounts…" = "Cuentas de internet…";
+"Language" = "Idioma";
+"System Default" = "Usar idioma del sistema";
+"Refresh" = "Actualizar";
+"Check for Updates…" = "Buscar actualizaciones…";
+"Open at Login" = "Abrir al iniciar sesión";
+"Quit Minuto" = "Salir de Minuto";

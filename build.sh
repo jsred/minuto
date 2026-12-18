@@ -3,7 +3,7 @@ set -eu
 cd "${0:A:h}"
 sdk=$(./sparkle.sh)
 app="build/Minuto.app"
-plutil -lint Info.plist
+plutil -lint Info.plist Resources/*.lproj/*.strings
 rm -rf "$app"
 mkdir -p "$app/Contents/Frameworks"
 ditto "$sdk/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
@@ -17,6 +17,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil --convert icns "$icons" --output "$app/Contents/Resources/Minuto.icns"
 
+cp -R Resources/*.lproj "$app/Contents/Resources/"
 cp Info.plist "$app/Contents/"
 cp LICENSE "$app/Contents/Resources/"
 cp "$sdk/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"

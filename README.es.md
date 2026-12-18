@@ -16,6 +16,8 @@ Pasá el cursor sobre el calendario para ver el título de la reunión. Hacé cl
 
 Minuto lee los calendarios sincronizados con macOS, así que podés cerrar Calendario de Apple y Notion Calendar.
 
+Minuto usa el idioma de macOS. Para cambiarlo, abrí **Idioma** (o **Language**) y elegí **Español** o **English**. Para volver a la configuración de macOS, elegí **Usar idioma del sistema**.
+
 ## Primeros pasos
 
 1. **Sincronizá tu calendario.** Si te faltan eventos de Google en Calendario de Apple, abrí **Ajustes del Sistema → Cuentas de internet**, agregá o elegí tu cuenta de Google y activá **Calendarios**.
@@ -54,7 +56,7 @@ Elegí **Entrar a Google Meet** en la parte superior del menú. El nombre cambia
 
 ## Privacidad y actualizaciones
 
-Minuto lee los eventos en tu Mac mediante EventKit. Guarda la selección de calendarios y los recuentos totales en las preferencias locales. Los títulos, enlaces de llamadas y credenciales de Google quedan fuera de esas preferencias.
+Minuto lee los eventos en tu Mac mediante EventKit. Guarda el idioma elegido, la selección de calendarios y los recuentos totales en las preferencias locales. Los títulos, enlaces de llamadas y credenciales de Google quedan fuera de esas preferencias.
 
 Minuto consulta GitHub solo cuando le pedís que busque una versión nueva. [Sparkle](https://sparkle-project.org/) verifica las firmas del catálogo de actualizaciones y del archivo descargado antes de instalarlo.
 

@@ -1,9 +1,9 @@
 import Foundation
 
 struct Meeting {
-  static func displayTitle(_ original: String?) -> String {
+  static func displayTitle(_ original: String?, untitled: String) -> String {
     let text = (original ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    return text.isEmpty ? "Sin título" : text
+    return text.isEmpty ? untitled : text
   }
 
   let title: String
@@ -80,28 +80,29 @@ enum Calls {
 enum Clock {
   static func format(_ pattern: String) -> DateFormatter {
     let f = DateFormatter()
-    f.locale = Locale(identifier: "es_UY")
+    f.locale = Locale(identifier: "en_US_POSIX")
     f.dateFormat = pattern
     return f
   }
   static let hm = format("HH:mm")
-  static let day = format("EEEE d 'de' MMMM")
-  static let short = format("EEE d")
   static let path = format("yyyy/M/d")
   static func dayURL(_ date: Date) -> URL {
     URL(string: "https://calendar.google.com/calendar/u/0/r/day/" + path.string(from: date))!
   }
-  static func when(_ m: Meeting, _ now: Date) -> String {
-    if m.ongoing(now) { return "En curso" }
+}
+
+extension Localization {
+  func when(_ m: Meeting, _ now: Date) -> String {
+    if m.ongoing(now) { return self["In progress"] }
     let minutes = Int(ceil(m.start.timeIntervalSince(now) / 60))
-    if minutes <= 60 { return "En \(max(1, minutes)) min" }
-    let time = hm.string(from: m.start)
+    if minutes <= 60 { return String(format: self["In %ld min"], max(1, minutes)) }
+    let time = Clock.hm.string(from: m.start)
     if Calendar.current.isDate(m.start, inSameDayAs: now) { return time }
     if Calendar.current.isDate(
       m.start, inSameDayAs: Calendar.current.date(byAdding: .day, value: 1, to: now)!)
     {
-      return "Mañana " + time
+      return String(format: self["Tomorrow %@"], time)
     }
-    return short.string(from: m.start) + " " + time
+    return shortDay.string(from: m.start) + " " + time
   }
 }

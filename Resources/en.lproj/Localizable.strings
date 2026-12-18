@@ -1,0 +1,33 @@
+"Untitled" = "Untitled";
+"All Day" = "All Day";
+"In progress" = "In progress";
+"In %ld min" = "In %ld min";
+"Tomorrow %@" = "Tomorrow %@";
+"Next meeting" = "Next meeting";
+"Next event" = "Next event";
+"Today" = "Today";
+"Tomorrow" = "Tomorrow";
+"No more events today" = "No more events today";
+"No events" = "No events";
+"Join %@" = "Join %@";
+"Copy Link" = "Copy Link";
+"View Day in Google Calendar" = "View Day in Google Calendar";
+"Open Day in Google Calendar" = "Open Day in Google Calendar";
+
+"Minuto · Calendar Access" = "Minuto · Calendar Access";
+"Allow Minuto to Read Events…" = "Allow Minuto to Read Events…";
+"Enable Full Access for Minuto" = "Enable Full Access for Minuto";
+"Privacy & Security → Calendars" = "Privacy & Security → Calendars";
+"Minuto · Setup" = "Minuto · Setup";
+"Select a calendar or enable Google in Internet Accounts." = "Select a calendar or enable Google in Internet Accounts.";
+
+"Open Google Calendar" = "Open Google Calendar";
+"Calendars" = "Calendars";
+"Restore Automatic Selection" = "Restore Automatic Selection";
+"Internet Accounts…" = "Internet Accounts…";
+"Language" = "Language";
+"System Default" = "System Default";
+"Refresh" = "Refresh";
+"Check for Updates…" = "Check for Updates…";
+"Open at Login" = "Open at Login";
+"Quit Minuto" = "Quit Minuto";

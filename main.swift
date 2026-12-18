@@ -16,6 +16,7 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   let menu = NSMenu()
   var defaults = UserDefaults.standard
+  private lazy var strings = Localization(defaults.string(forKey: "language"))
   private var calendars = [EKCalendar]()
   private var selected = Set<String>()
   private var meetings = [Meeting]()
@@ -107,7 +108,8 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let link = Calls.find([event.url?.absoluteString, event.location, event.notes, event.title])
         meetings.append(
           Meeting(
-            title: Meeting.displayTitle(event.title), start: start, end: finish,
+            title: Meeting.displayTitle(event.title, untitled: strings["Untitled"]), start: start,
+            end: finish,
             allDay: event.isAllDay, calendar: event.calendar.title, call: link,
             invited: attendance == .invited))
       }
@@ -117,7 +119,7 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private func updateTitle() {
     let now = self.now()
     let next = Meeting.next(meetings, now)
-    let text = permitted ? next.map { Clock.when($0, now) } : "!"
+    let text = permitted ? next.map { strings.when($0, now) } : "!"
     item.button?.title = text.map { " " + $0 } ?? ""
     item.button?.toolTip =
       next.map { $0.title + " · " + Clock.hm.string(from: $0.start) } ?? "Minuto"
@@ -151,21 +153,22 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     name.count > 47 ? String(name.prefix(46)) + "…" : name
   }
   private func span(_ m: Meeting) -> String {
-    m.allDay ? "Todo el día" : Clock.hm.string(from: m.start) + " – " + Clock.hm.string(from: m.end)
+    m.allDay
+      ? strings["All Day"] : Clock.hm.string(from: m.start) + " – " + Clock.hm.string(from: m.end)
   }
   private func callActions(_ parent: NSMenu, _ m: Meeting, copy: Bool) {
     guard let url = m.call, let service = Calls.provider(url) else { return }
-    add(parent, "Entrar a " + service, #selector(openURL), "video.fill", url)
-    if copy { add(parent, "Copiar enlace", #selector(copyLink), "doc.on.doc", url) }
+    add(parent, String(format: strings["Join %@"], service), #selector(openURL), "video.fill", url)
+    if copy { add(parent, strings["Copy Link"], #selector(copyLink), "doc.on.doc", url) }
   }
   private func showAgenda() {
     let now = self.now()
     if let m = Meeting.next(meetings, now) {
       let label =
-        m.ongoing(now) ? "En curso" : (m.conference ? "Próxima reunión" : "Próximo evento")
-      header(
-        menu,
-        label + "  ·  " + Clock.when(m, now).replacingOccurrences(of: "En curso", with: span(m)))
+        m.ongoing(now)
+        ? strings["In progress"] : (m.conference ? strings["Next meeting"] : strings["Next event"])
+      let time = m.ongoing(now) ? span(m) : strings.when(m, now)
+      header(menu, label + "  ·  " + time)
       let row = add(
         menu, clip(m.title), #selector(openURL), m.call == nil ? "calendar" : "video",
         m.call ?? Clock.dayURL(m.start))
@@ -177,22 +180,27 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     for offset in 0..<7 {
       let day = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: now))!
       let events = Meeting.agenda(meetings, day: day, now: now)
-      let label =
-        offset == 0 ? "Hoy" : offset == 1 ? "Mañana" : Clock.day.string(from: day).capitalized
+      let date = strings.day.string(from: day)
       let parent: NSMenu
       if offset == 0 {
-        header(menu, "Hoy  ·  " + Clock.day.string(from: day))
+        header(menu, strings["Today"] + "  ·  " + date)
         parent = menu
       } else {
         if offset == 1 { menu.addItem(.separator()) }
+        let label =
+          offset == 1 ? strings["Tomorrow"] : date.prefix(1).uppercased() + date.dropFirst()
         let row = add(menu, label + "   ·   \(events.count)")
         parent = NSMenu()
         row.submenu = parent
       }
-      if events.isEmpty { add(parent, offset == 0 ? "Sin más eventos hoy" : "Sin eventos") }
+      if events.isEmpty {
+        add(parent, offset == 0 ? strings["No more events today"] : strings["No events"])
+      }
       for m in events {
         let time =
-          m.allDay ? "Todo el día" : m.start < day ? "En curso" : Clock.hm.string(from: m.start)
+          m.allDay
+          ? strings["All Day"]
+          : m.start < day ? strings["In progress"] : Clock.hm.string(from: m.start)
         let row = add(parent, time + "    " + clip(m.title), nil, m.call != nil ? "video" : "clock")
         row.toolTip = m.title
         let details = NSMenu()
@@ -200,12 +208,13 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
         header(details, span(m) + "  ·  " + clip(m.calendar))
         callActions(details, m, copy: true)
         add(
-          details, "Ver día en Google Calendar", #selector(openURL), "arrow.up.right",
+          details, strings["View Day in Google Calendar"], #selector(openURL), "arrow.up.right",
           Clock.dayURL(day))
       }
       if offset > 0 {
         add(
-          parent, "Abrir día en Google Calendar", #selector(openURL), "calendar", Clock.dayURL(day))
+          parent, strings["Open Day in Google Calendar"], #selector(openURL), "calendar",
+          Clock.dayURL(day))
       }
     }
   }
@@ -213,27 +222,27 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if !permitted || calendars.isEmpty || now().timeIntervalSince(lastLoad) > 60 { reload() }
     menu.removeAllItems()
     if !permitted {
-      header(menu, "Minuto · Acceso al calendario")
+      header(menu, strings["Minuto · Calendar Access"])
       if type(of: store).authorizationStatus(for: .event) == .notDetermined {
-        add(menu, "Permitir lectura de eventos…", #selector(request), "lock.open")
+        add(menu, strings["Allow Minuto to Read Events…"], #selector(request), "lock.open")
       } else {
-        add(menu, "Activá el acceso completo para Minuto")
+        add(menu, strings["Enable Full Access for Minuto"])
         add(
-          menu, "Privacidad y seguridad → Calendarios", #selector(openURL), "lock",
+          menu, strings["Privacy & Security → Calendars"], #selector(openURL), "lock",
           URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"))
       }
     } else if calendars.contains(where: { selected.contains($0.calendarIdentifier) }) {
       showAgenda()
     } else {
-      header(menu, "Minuto · Configuración")
-      add(menu, "Elegí un calendario o activá Google en Cuentas de internet.")
+      header(menu, strings["Minuto · Setup"])
+      add(menu, strings["Select a calendar or enable Google in Internet Accounts."])
     }
     menu.addItem(.separator())
     add(
-      menu, "Abrir Google Calendar", #selector(openURL), "calendar",
+      menu, strings["Open Google Calendar"], #selector(openURL), "calendar",
       URL(string: "https://calendar.google.com/calendar/"))
     let options = NSMenu()
-    add(menu, "Calendarios", nil, "checklist").submenu = options
+    add(menu, strings["Calendars"], nil, "checklist").submenu = options
     var sourceID = ""
     for c in calendars {
       if sourceID != c.source.sourceIdentifier {
@@ -245,18 +254,31 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     if !calendars.isEmpty {
       options.addItem(.separator())
-      add(options, "Restablecer selección automática", #selector(reset))
+      add(options, strings["Restore Automatic Selection"], #selector(reset))
     }
     add(
-      options, "Cuentas de internet…", #selector(openURL), "person.crop.circle.badge.plus",
+      options, strings["Internet Accounts…"], #selector(openURL), "person.crop.circle.badge.plus",
       URL(string: "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension"))
-    add(menu, "Actualizar", #selector(reload), "arrow.clockwise").keyEquivalent = "r"
-    add(menu, "Buscar actualizaciones…", #selector(checkUpdates), "arrow.down.circle")
-    let auto = add(menu, "Abrir al iniciar sesión", #selector(startup))
+    let languages = NSMenu()
+    add(menu, strings["Language"], nil, "globe").submenu = languages
+    for language in Language.allCases {
+      let row = add(
+        languages, strings.name(of: language), #selector(changeLanguage), nil, language.rawValue)
+      row.state = language == strings.language ? .on : .off
+    }
+    add(menu, strings["Refresh"], #selector(reload), "arrow.clockwise").keyEquivalent = "r"
+    add(menu, strings["Check for Updates…"], #selector(checkUpdates), "arrow.down.circle")
+    let auto = add(menu, strings["Open at Login"], #selector(startup))
     auto.state = service.status == .enabled ? .on : .off
-    add(menu, "Salir de Minuto", #selector(quit)).keyEquivalent = "q"
+    add(menu, strings["Quit Minuto"], #selector(quit)).keyEquivalent = "q"
   }
 
+  @objc func changeLanguage(_ sender: NSMenuItem) {
+    guard let code = sender.representedObject as? String else { return }
+    strings = Localization(code)
+    defaults.set(strings.language == .system ? nil : code, forKey: "language")
+    reload()
+  }
   @objc func toggle(_ sender: NSMenuItem) {
     guard let id = sender.representedObject as? String else { return }
     if !selected.insert(id).inserted { selected.remove(id) }
