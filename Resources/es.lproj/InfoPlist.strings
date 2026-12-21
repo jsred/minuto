@@ -1,1 +1,3 @@
 "NSCalendarsFullAccessUsageDescription" = "Minuto lee la agenda sincronizada con tu Mac para mostrar tu próxima reunión y abrir enlaces de videollamada. No modifica los eventos.";
+"NSMicrophoneUsageDescription" = "Minuto necesita el micrófono para transcribir tu voz en esta Mac.";
+"NSAudioCaptureUsageDescription" = "Minuto transcribe el audio de las llamadas y otras apps en esta Mac.";

@@ -86,6 +86,7 @@ final class Updates: UpdateService {
 @main enum TestMain {
   @MainActor static func main() {
     agendaTests()
+    checklistTests()
     let guest = Attendee(isCurrentUser: false, participantStatus: .accepted)
     precondition(Attendance.classify([guest]) == .invited)
     precondition(
@@ -119,24 +120,25 @@ final class Updates: UpdateService {
     precondition(store.requests == 1)
     app.menuWillOpen(menu)
     precondition(menu.item(withTitle: "Permitir lectura de eventos…") != nil)
-    func selectLanguage(_ menuTitle: String, _ language: String) {
-      let option = menu.item(withTitle: menuTitle)!.submenu!.item(withTitle: language)!
-      precondition(option.action == #selector(Minuto.changeLanguage) && option.target === app)
-      app.changeLanguage(option)
+    let preferences = menu.item(withTitle: "Configuración…")!
+    precondition(
+      preferences.action == #selector(Minuto.showSettings) && preferences.keyEquivalent == ",")
+    settingsTests(app, store)
+    var settings = app.settings!
+    func selectLanguage(_ language: String) {
+      let choice = settings.controls(NSPopUpButton.self)[0]
+      settings.language(choice.indexOfItem(withTitle: language))
       app.menuWillOpen(menu)
     }
-    app.changeLanguage(NSMenuItem())
-    selectLanguage("Idioma", "English")
+    selectLanguage("English")
     precondition(menu.item(withTitle: "Allow Minuto to Read Events…") != nil)
-    precondition(
-      menu.item(withTitle: "Language")!.submenu!.item(withTitle: "English")!.state == .on)
-    selectLanguage("Language", "System Default")
+    precondition(settings.window.title == "Settings")
+    selectLanguage("System Default")
     precondition(app.defaults.string(forKey: "language") == nil)
     let system = Localization(nil)
     precondition(system["Language"] == NSLocalizedString("Language", comment: ""))
-    let systemMenu = menu.item(withTitle: system["Language"])!.submenu!
-    precondition(systemMenu.item(withTitle: system["System Default"])!.state == .on)
-    selectLanguage(system["Language"], "Español")
+    precondition(settings.controls(NSPopUpButton.self)[0].title == system["System Default"])
+    selectLanguage("Español")
     FixtureStore.access = .denied
     app.timer?.fire()
     app.menuWillOpen(menu)
@@ -172,6 +174,8 @@ final class Updates: UpdateService {
     app.openURL(NSMenuItem())
     let today = menu.items.first { $0.title.hasSuffix("Reunión de prueba") && $0.hasSubmenu }!
       .submenu!
+    try! notebookTests(app, event: today.item(withTitle: "Transcribir evento…")!)
+    settings = app.settings!
     app.copyLink(today.item(withTitle: "Copiar enlace")!)
     precondition(app.pasteboard.string(forType: .string) == link.absoluteString)
     app.copyLink(NSMenuItem())
@@ -179,7 +183,7 @@ final class Updates: UpdateService {
     precondition(!menu.items.contains { $0.title.hasSuffix("Viejo") })
     let tomorrow = menu.items.first { $0.title.hasPrefix("Mañana") }!.submenu!
     precondition(tomorrow.items.contains { $0.title.hasSuffix("Otro día") })
-    selectLanguage("Idioma", "English")
+    selectLanguage("English")
     precondition(app.defaults.string(forKey: "language") == "en")
     precondition(menu.item(withTitle: "Join Google Meet")?.representedObject as? URL == link)
     precondition(menu.items.contains { $0.title.hasPrefix("In progress  ·  ") })
@@ -189,16 +193,17 @@ final class Updates: UpdateService {
     let details = menu.items.first { $0.title.hasSuffix("Reunión de prueba") && $0.hasSubmenu }!
       .submenu!
     precondition(details.item(withTitle: "Copy Link") != nil)
-    selectLanguage("Language", "Español")
-    let row = menu.item(withTitle: "Calendarios")!.submenu!.item(withTitle: "Principal")!
+    selectLanguage("Español")
+    settings.select(.calendars)
+    let row = settings.button("Principal")
     precondition(row.state == .on)
-    app.toggle(row)
+    row.performClick(nil)
     precondition(
       !app.defaults.stringArray(forKey: "selected")!.contains(primary.calendarIdentifier))
-    app.toggle(row)
-    app.toggle(NSMenuItem())
+    settings.button("Principal").performClick(nil)
     precondition(app.defaults.stringArray(forKey: "selected")!.contains(primary.calendarIdentifier))
-    app.reset()
+    settings.button("Restablecer selección automática").performClick(nil)
+    settings.window.close()
     precondition(app.defaults.object(forKey: "selected") == nil)
     store.available = [store.calendar("Work", "Office")]
     store.records = []

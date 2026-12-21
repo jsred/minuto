@@ -1,1 +1,3 @@
 "NSCalendarsFullAccessUsageDescription" = "Minuto reads calendars synced to your Mac to show your next meeting and open video call links. It never changes your events.";
+"NSMicrophoneUsageDescription" = "Minuto needs the microphone to transcribe your voice on this Mac.";
+"NSAudioCaptureUsageDescription" = "Minuto transcribes audio from calls and other apps on this Mac.";

@@ -3,7 +3,7 @@ import EventKit
 import ServiceManagement
 import Sparkle
 
-final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
+@MainActor final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var store = EKEventStore()
   var service: LoginService = SMAppService.mainApp
   var open: (URL) -> Bool = NSWorkspace.shared.open
@@ -17,19 +17,43 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   let menu = NSMenu()
   var defaults = UserDefaults.standard
   private lazy var strings = Localization(defaults.string(forKey: "language"))
-  private var calendars = [EKCalendar]()
-  private var selected = Set<String>()
+  private(set) var checklistPanel: ChecklistPanel?
+  private(set) var calendars = [EKCalendar]()
+  private(set) var selected = Set<String>()
   private var meetings = [Meeting]()
   private var refreshPending: DispatchWorkItem?
   private var lastLoad = Date.distantPast
   var timer: Timer?
-  private var permitted: Bool { type(of: store).authorizationStatus(for: .event) == .fullAccess }
+  var settings: Settings?
+  lazy var notebook: Notebook = {
+    let book = Notebook()
+    book.defaults = defaults
+    book.changed = { [weak self] in
+      self?.updateTitle()
+      self?.settings?.updateKeyAccess()
+    }
+    return book
+  }()
+  var permitted: Bool { type(of: store).authorizationStatus(for: .event) == .fullAccess }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     item.button?.image = NSImage(systemSymbolName: "calendar", accessibilityDescription: "Minuto")
     item.button?.imagePosition = .imageLeading
     menu.delegate = self
     item.menu = menu
+    let main = NSMenu()
+    let edit = NSMenu()
+    main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
+    for (key, action) in [
+      ("z", "undo:"), ("Z", "redo:"), ("x", "cut:"), ("c", "copy:"),
+      ("v", "paste:"), ("a", "selectAll:"), ("w", "performClose:"),
+    ] {
+      edit.addItem(withTitle: action, action: NSSelectorFromString(action), keyEquivalent: key)
+    }
+    edit.addItem(
+      withTitle: strings["Settings…"], action: #selector(showSettings), keyEquivalent: ","
+    ).target = self
+    NSApp.mainMenu = main
     let nc = NotificationCenter.default
     for name in [
       Notification.Name.EKEventStoreChanged, .NSSystemTimeZoneDidChange, .NSCalendarDayChanged,
@@ -42,12 +66,39 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     schedule()
     reload()
     if type(of: store).authorizationStatus(for: .event) == .notDetermined { request() }
+    openApplication(NSAppleEventManager.shared().currentAppleEvent)
+  }
+
+  func openApplication(_ event: NSAppleEventDescriptor?) {
+    guard let event, event.eventID == kAEOpenApplication else { return }
+    let reason = event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue
+    if reason != keyAELaunchedAsLogInItem && reason != keyAELaunchedAsServiceItem { showSettings() }
+  }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
+  {
+    showSettings()
+    return false
+  }
+
+  @objc func showSettings() {
+    notebook.strings = strings
+    if settings == nil { settings = Settings(self) }
+    settings?.show()
+  }
+
+  func applicationDidBecomeActive(_ notification: Notification) {
+    if settings != nil { reload() }
+  }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    checklistPanel?.window.makeFirstResponder(nil)
   }
 
   private func schedule() {
     let delay = 60 - Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 60) + 0.2
     timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-      self?.tick()
+      MainActor.assumeIsolated { self?.tick() }
     }
     timer?.tolerance = 1
   }
@@ -82,7 +133,10 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     meetings = []
     calendars = []
     selected = []
-    defer { updateTitle() }
+    defer {
+      updateTitle()
+      settings?.refreshAgenda()
+    }
     guard permitted else { return }
     calendars = store.calendars(for: .event).sorted {
       ($0.source.title, $0.title) < ($1.source.title, $1.title)
@@ -117,10 +171,14 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func updateTitle() {
+    checklistPanel?.refresh(strings)
     let now = self.now()
     let next = Meeting.next(meetings, now)
     let text = permitted ? next.map { strings.when($0, now) } : "!"
-    item.button?.title = text.map { " " + $0 } ?? ""
+    let indicator = [
+      Notebook.State.live: "● ", .paused: "Ⅱ ", .preparing: "… ", .draining: "… ", .finishing: "… ",
+    ]
+    item.button?.title = (indicator[notebook.state] ?? "") + (text.map { " " + $0 } ?? "")
     item.button?.toolTip =
       next.map { $0.title + " · " + Clock.hm.string(from: $0.start) } ?? "Minuto"
     // Operational checks only. Never persist event text, URLs or account names.
@@ -161,7 +219,7 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     add(parent, String(format: strings["Join %@"], service), #selector(openURL), "video.fill", url)
     if copy { add(parent, strings["Copy Link"], #selector(copyLink), "doc.on.doc", url) }
   }
-  private func showAgenda() {
+  private func showNextMeeting() {
     let now = self.now()
     if let m = Meeting.next(meetings, now) {
       let label =
@@ -174,8 +232,12 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.call ?? Clock.dayURL(m.start))
       row.toolTip = m.title + "\n" + span(m) + " · " + m.calendar
       callActions(menu, m, copy: false)
+      notebook.addActions(menu, event: m.title)
       menu.addItem(.separator())
     }
+  }
+  private func showAgenda() {
+    let now = self.now()
     let cal = Calendar.current
     for offset in 0..<7 {
       let day = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: now))!
@@ -207,6 +269,7 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
         row.submenu = details
         header(details, span(m) + "  ·  " + clip(m.calendar))
         callActions(details, m, copy: true)
+        notebook.addActions(details, event: m.title)
         add(
           details, strings["View Day in Google Calendar"], #selector(openURL), "arrow.up.right",
           Clock.dayURL(day))
@@ -221,6 +284,14 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   func menuWillOpen(_ menu: NSMenu) {
     if !permitted || calendars.isEmpty || now().timeIntervalSince(lastLoad) > 60 { reload() }
     menu.removeAllItems()
+    notebook.strings = strings
+    showNextMeeting()
+    let tasks = Checklist(day: now(), defaults: defaults)
+    let progress = tasks.items.isEmpty ? "" : "  ·  " + tasks.progress
+    add(menu, strings["Today's Tasks"] + progress, #selector(showTasks), "checklist")
+      .keyEquivalent = "t"
+    notebook.addActions(menu)
+    menu.addItem(.separator())
     if !permitted {
       header(menu, strings["Minuto · Calendar Access"])
       if type(of: store).authorizationStatus(for: .event) == .notDetermined {
@@ -241,47 +312,30 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
     add(
       menu, strings["Open Google Calendar"], #selector(openURL), "calendar",
       URL(string: "https://calendar.google.com/calendar/"))
-    let options = NSMenu()
-    add(menu, strings["Calendars"], nil, "checklist").submenu = options
-    var sourceID = ""
-    for c in calendars {
-      if sourceID != c.source.sourceIdentifier {
-        sourceID = c.source.sourceIdentifier
-        header(options, c.source.title)
-      }
-      let row = add(options, c.title, #selector(toggle), nil, c.calendarIdentifier)
-      row.state = selected.contains(c.calendarIdentifier) ? .on : .off
-    }
-    if !calendars.isEmpty {
-      options.addItem(.separator())
-      add(options, strings["Restore Automatic Selection"], #selector(reset))
-    }
-    add(
-      options, strings["Internet Accounts…"], #selector(openURL), "person.crop.circle.badge.plus",
-      URL(string: "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension"))
-    let languages = NSMenu()
-    add(menu, strings["Language"], nil, "globe").submenu = languages
-    for language in Language.allCases {
-      let row = add(
-        languages, strings.name(of: language), #selector(changeLanguage), nil, language.rawValue)
-      row.state = language == strings.language ? .on : .off
-    }
     add(menu, strings["Refresh"], #selector(reload), "arrow.clockwise").keyEquivalent = "r"
-    add(menu, strings["Check for Updates…"], #selector(checkUpdates), "arrow.down.circle")
-    let auto = add(menu, strings["Open at Login"], #selector(startup))
-    auto.state = service.status == .enabled ? .on : .off
+    menu.addItem(.separator())
+    add(menu, strings["Settings…"], #selector(showSettings), "gearshape").keyEquivalent = ","
     add(menu, strings["Quit Minuto"], #selector(quit)).keyEquivalent = "q"
   }
 
-  @objc func changeLanguage(_ sender: NSMenuItem) {
-    guard let code = sender.representedObject as? String else { return }
-    strings = Localization(code)
-    defaults.set(strings.language == .system ? nil : code, forKey: "language")
-    reload()
+  @objc func showTasks() {
+    if checklistPanel == nil {
+      checklistPanel = ChecklistPanel(defaults: defaults, strings: strings, now: now)
+    }
+    checklistPanel?.show()
   }
-  @objc func toggle(_ sender: NSMenuItem) {
-    guard let id = sender.representedObject as? String else { return }
-    if !selected.insert(id).inserted { selected.remove(id) }
+
+  @objc func changeLanguage(_ sender: NSPopUpButton) {
+    let language = Language.allCases[sender.indexOfSelectedItem]
+    strings = Localization(language.rawValue)
+    defaults.set(language == .system ? nil : language.rawValue, forKey: "language")
+    notebook.strings = strings
+    reload()
+    settings?.localize()
+  }
+  @objc func toggle(_ sender: NSButton) {
+    let id = sender.identifier!.rawValue
+    if sender.state == .on { selected.insert(id) } else { selected.remove(id) }
     defaults.set(Array(selected), forKey: "selected")
     reload()
   }
@@ -313,6 +367,13 @@ final class Minuto: NSObject, NSApplicationDelegate, NSMenuDelegate {
   @objc func checkUpdates() {
     updater.startUpdater()
     updater.checkForUpdates(nil)
+  }
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if notebook.state != .idle {
+      notebook.showNotes()
+      return .terminateCancel
+    }
+    return .terminateNow
   }
   @objc func quit() { terminate(nil) }
 }
