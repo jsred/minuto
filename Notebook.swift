@@ -38,7 +38,7 @@ final class Notebook: NSObject, NSTextViewDelegate, NSSearchFieldDelegate, NSWin
   var granola = Granola()
   private var sendWhenFinished = false
   private(set) var pending = Set<String>()
-  let send = NSButton()
+  lazy var send = NSButton()
   var supportsSpeech = true
   func makeCapture() -> Capture? {
     if #available(macOS 26, *), supportsSpeech { return LocalCapture() }
@@ -63,14 +63,14 @@ final class Notebook: NSObject, NSTextViewDelegate, NSSearchFieldDelegate, NSWin
   private var unsaved = [(Double, String, String)]()
   private var entries = [Entry]()
 
-  let status = NSTextField(labelWithString: "")
+  lazy var status = NSTextField(labelWithString: "")
   lazy var notes = NSTextView.scrollableTextView()
   lazy var liveText = NSTextView.scrollableTextView()
-  let pause = NSButton()
-  let finish = NSButton()
+  lazy var pause = NSButton()
+  lazy var finish = NSButton()
   lazy var search = NSSearchField()
-  let results = NSPopUpButton()
-  let remove = NSButton()
+  lazy var results = NSPopUpButton()
+  lazy var remove = NSButton()
   lazy var reading = NSTextView.scrollableTextView()
   private var editor: NSTextView { notes.documentView as! NSTextView }
   private var live: NSTextView { liveText.documentView as! NSTextView }
@@ -107,8 +107,8 @@ final class Notebook: NSObject, NSTextViewDelegate, NSSearchFieldDelegate, NSWin
     return panel
   }
 
-  private let notesLabel = NSTextField(labelWithString: "")
-  private let transcriptLabel = NSTextField(labelWithString: "")
+  private lazy var notesLabel = NSTextField(labelWithString: "")
+  private lazy var transcriptLabel = NSTextField(labelWithString: "")
   lazy var session: NSWindow = {
     editor.delegate = self
     editor.allowsUndo = true

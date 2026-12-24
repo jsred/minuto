@@ -69,7 +69,10 @@ final class Login: LoginService {
     if failure { throw URLError(.unknown) }
     status = afterRegister
   }
-  func unregister() throws { status = .notRegistered }
+  func unregister() throws {
+    if failure { throw URLError(.unknown) }
+    status = .notRegistered
+  }
 }
 final class SilentAlert: NSAlert {
   override func runModal() -> NSApplication.ModalResponse { .alertFirstButtonReturn }
@@ -210,7 +213,19 @@ final class Updates: UpdateService {
     app.reload()
     app.menuWillOpen(menu)
     precondition(menu.item(withTitle: "Sin más eventos hoy") != nil)
-    _ = store.event("Solo", now.addingTimeInterval(300))
+    let idle = app.timer!
+    precondition(idle.fireDate.timeIntervalSinceNow > 890)
+    let solo = store.event("Solo", now.addingTimeInterval(3900))
+    app.reload()
+    precondition(!idle.isValid && (299...301).contains(app.timer!.fireDate.timeIntervalSinceNow))
+    let readsBeforeRefresh = store.reads
+    app.now = { now.addingTimeInterval(900) }
+    app.timer?.fire()
+    precondition(store.reads == readsBeforeRefresh + 1)
+    precondition((59...61).contains(app.timer!.fireDate.timeIntervalSinceNow))
+    app.now = { now }
+    solo.startDate = now.addingTimeInterval(300)
+    solo.endDate = now.addingTimeInterval(2100)
     app.reload()
     app.menuWillOpen(menu)
     precondition(menu.item(withTitle: "Solo")?.representedObject as? URL == Clock.dayURL(now))

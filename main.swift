@@ -63,7 +63,6 @@ import Sparkle
     }
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(changed), name: NSWorkspace.didWakeNotification, object: nil)
-    schedule()
     reload()
     if type(of: store).authorizationStatus(for: .event) == .notDetermined { request() }
     openApplication(NSAppleEventManager.shared().currentAppleEvent)
@@ -95,17 +94,23 @@ import Sparkle
     checklistPanel?.window.makeFirstResponder(nil)
   }
 
-  private func schedule() {
-    let delay = 60 - Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 60) + 0.2
-    timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+  private func schedule(_ next: Meeting?, at now: Date) {
+    timer?.invalidate()
+    // Outside the countdown, wait for the next calendar refresh or the one-hour mark.
+    var delay = max(0, 900 - now.timeIntervalSince(lastLoad))
+    if let next {
+      let countdown = next.start.timeIntervalSince(now) - 3600
+      let minute = 60 - now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60)
+      delay = min(delay, countdown > 0 ? countdown : minute)
+    }
+    timer = Timer.scheduledTimer(withTimeInterval: delay + 0.2, repeats: false) { [weak self] _ in
       MainActor.assumeIsolated { self?.tick() }
     }
     timer?.tolerance = 1
   }
 
   private func tick() {
-    if !permitted || now().timeIntervalSince(lastLoad) > 900 { reload() } else { updateTitle() }
-    schedule()
+    if !permitted || now().timeIntervalSince(lastLoad) >= 900 { reload() } else { updateTitle() }
   }
 
   @objc func request() {
@@ -134,6 +139,7 @@ import Sparkle
     calendars = []
     selected = []
     defer {
+      updateCounts()
       updateTitle()
       settings?.refreshAgenda()
     }
@@ -174,6 +180,7 @@ import Sparkle
     checklistPanel?.refresh(strings)
     let now = self.now()
     let next = Meeting.next(meetings, now)
+    schedule(next, at: now)
     let text = permitted ? next.map { strings.when($0, now) } : "!"
     let indicator = [
       Notebook.State.live: "● ", .paused: "Ⅱ ", .preparing: "… ", .draining: "… ", .finishing: "… ",
@@ -181,6 +188,9 @@ import Sparkle
     item.button?.title = (indicator[notebook.state] ?? "") + (text.map { " " + $0 } ?? "")
     item.button?.toolTip =
       next.map { $0.title + " · " + Clock.hm.string(from: $0.start) } ?? "Minuto"
+  }
+
+  private func updateCounts() {
     // Operational checks only. Never persist event text, URLs or account names.
     let stats = [
       "access": permitted ? 1 : 0, "calendars": calendars.count,

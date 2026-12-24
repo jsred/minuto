@@ -47,10 +47,12 @@ import AppKit
   panel.select(.general)
   let login = panel.controls(NSSwitch.self)[0]
   panel.flip(login)
-  precondition(app.service.status == .enabled)
+  precondition(app.service.status == .enabled && login.state == .on)
   app.reload()
   panel.localize()
   panel.flip(login)
+  precondition(app.service.status == .notRegistered && login.state == .off)
+  loginSyncTests(app, panel, login)
   let updates = Updates()
   app.updater = updates
   panel.button("Buscar actualizaciones…").performClick(nil)
@@ -120,4 +122,40 @@ import AppKit
   app.notebook.dialog = NSAlert.runModalResponse
   reopened.select(.general)
   print("Settings, launch, login, access, speech and Granola preferences passed")
+}
+
+@MainActor private func loginSyncTests(_ app: Minuto, _ panel: Settings, _ login: NSSwitch) {
+  let service = app.service as! Login
+  let originalAlert = app.alert
+  let opened = Login.opened
+  defer {
+    service.failure = false
+    Login.opened = opened
+    app.alert = originalAlert
+  }
+
+  let active = Notification(name: NSApplication.didBecomeActiveNotification)
+  service.status = .requiresApproval
+  app.applicationDidBecomeActive(active)
+  panel.flip(login)
+  precondition(Login.opened == opened + 1 && login.state == .off)
+
+  service.status = .enabled
+  app.applicationDidBecomeActive(active)
+  precondition(login.state == .on)
+
+  var alerts = 0
+  app.alert = { _ in
+    alerts += 1
+    return SilentAlert()
+  }
+  service.failure = true
+  panel.flip(login)
+  precondition(alerts == 1 && login.state == .on)
+
+  service.status = .notRegistered
+  app.applicationDidBecomeActive(active)
+  precondition(login.state == .off)
+  panel.flip(login)
+  precondition(alerts == 2 && login.state == .off)
 }
