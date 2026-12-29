@@ -90,6 +90,7 @@ final class Updates: UpdateService {
   @MainActor static func main() {
     agendaTests()
     checklistTests()
+    linearTests()
     let guest = Attendee(isCurrentUser: false, participantStatus: .accepted)
     precondition(Attendance.classify([guest]) == .invited)
     precondition(

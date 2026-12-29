@@ -33,7 +33,7 @@ final class Notebook: NSObject, NSTextViewDelegate, NSSearchFieldDelegate, NSWin
     set { defaults.set(!newValue, forKey: "localSummaryOnly") }
   }
   var directory = History.directory
-  var keys = GranolaKey()
+  var keys = APIKey(.granola)
   var open: (URL) -> Bool = NSWorkspace.shared.open
   var granola = Granola()
   private var sendWhenFinished = false
@@ -185,35 +185,9 @@ final class Notebook: NSObject, NSTextViewDelegate, NSSearchFieldDelegate, NSWin
   }
 
   @objc func configure() {
-    let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 25))
-    field.placeholderString = "grn_…"
-    let configured = keys.read() != nil
-    let alert = NSAlert()
-    alert.messageText = strings[configured ? "Replace key" : "Connect Granola"]
-    alert.informativeText = strings["Key instructions"]
-    alert.addButton(withTitle: strings["Save"])
-    alert.addButton(withTitle: strings["Cancel"])
-    if configured { alert.addButton(withTitle: strings["Disconnect"]) }
-    // An accessory button keeps the dialog and any text in the secure field intact.
     let create = NSButton(
       title: strings["Create Granola key"], target: self, action: #selector(openGranolaKeys))
-    create.image = NSImage(systemSymbolName: "arrow.up.right", accessibilityDescription: nil)
-    create.imagePosition = .imageTrailing
-    let form = NSStackView(views: [create, field])
-    form.orientation = .vertical
-    form.alignment = .leading
-    form.spacing = 10
-    field.widthAnchor.constraint(equalToConstant: 320).isActive = true
-    form.setFrameSize(form.fittingSize)
-    alert.accessoryView = form
-    alert.window.initialFirstResponder = field
-    do throws(GranolaError) {
-      switch dialog(alert) {
-      case .alertFirstButtonReturn: try keys.save(field.stringValue)
-      case .alertThirdButtonReturn: try keys.clear()
-      default: return
-      }
-    } catch { warn(strings[error.rawValue]) }
+    keys.configure(strings, create: create, dialog: dialog)
   }
 
   @objc func begin(_ sender: NSMenuItem) {

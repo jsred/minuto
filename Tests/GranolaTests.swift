@@ -33,8 +33,8 @@ final class TestGranolaHTTP: URLProtocol {
 enum TestKeys {
   static var saved: Data?
   static var error = false
-  static func mock() -> GranolaKey {
-    var result = GranolaKey()
+  static func mock(_ service: APIKey.Service = .granola) -> APIKey {
+    var result = APIKey(service)
     result.find = { _, output in
       output?.pointee = saved as CFData?
       return saved == nil ? errSecItemNotFound : errSecSuccess
@@ -158,7 +158,7 @@ func granolaTests(_ db: History, api: Granola) async throws {
   precondition(blank == nil)
   let url = URL(string: "https://example.org/")!
   let session = URLSession.shared
-  GranolaTransport().urlSession(
+  NoRedirects().urlSession(
     session, task: session.dataTask(with: url),
     willPerformHTTPRedirection: HTTPURLResponse(
       url: url, statusCode: 307, httpVersion: nil, headerFields: nil)!,

@@ -1,50 +1,7 @@
 import Foundation
-import Security
-
-struct GranolaKey {
-  private let query: [String: Any] = [
-    kSecClass as String: kSecClassGenericPassword,
-    kSecAttrService as String: "local.julian.minuto.granola",
-    kSecAttrAccount as String: "Personal API key",
-  ]
-
-  var find = SecItemCopyMatching
-  var insert = SecItemAdd
-  var update = SecItemUpdate
-  var remove = SecItemDelete
-
-  func read() -> String? {
-    var options = query
-    options[kSecReturnData as String] = true
-    var result: CFTypeRef?
-    guard find(options as CFDictionary, &result) == errSecSuccess, let data = result as? Data
-    else { return nil }
-    return String(data: data, encoding: .utf8)
-  }
-
-  func save(_ input: String) throws(GranolaError) {
-    let key = input.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard key.hasPrefix("grn_"), key.count > 4, !key.contains(where: { $0.isWhitespace }) else {
-      throw GranolaError.credentials
-    }
-    let data = Data(key.utf8)
-    let value = [kSecValueData as String: data]
-    var item = query
-    item[kSecValueData as String] = data
-    var code = insert(item as CFDictionary, nil)
-    if code == errSecDuplicateItem { code = update(query as CFDictionary, value as CFDictionary) }
-    guard code == errSecSuccess else { throw GranolaError.keychain }
-  }
-
-  func clear() throws(GranolaError) {
-    let code = remove(query as CFDictionary)
-    guard code == errSecSuccess || code == errSecItemNotFound else { throw GranolaError.keychain }
-  }
-}
 
 enum GranolaError: String, Error {
   case credentials = "Granola credentials"
-  case keychain = "Granola keychain"
   case quota = "Granola quota"
   case duplicate = "Granola duplicate"
   case invalid = "Granola invalid"
@@ -64,17 +21,6 @@ struct GranolaImport: Encodable {
   let transcript: String
 }
 
-// Never follow redirects with a meeting body or API credentials.
-final class GranolaTransport: NSObject, URLSessionTaskDelegate {
-  func urlSession(
-    _ session: URLSession, task: URLSessionTask,
-    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
-    completionHandler: @escaping (URLRequest?) -> Void
-  ) {
-    completionHandler(nil)
-  }
-}
-
 struct Granola {
   var configuration = URLSessionConfiguration.ephemeral
   var interval: UInt64 = 5_000_000_000
@@ -92,7 +38,7 @@ struct Granola {
     guard !meeting.transcript.isEmpty else { throw GranolaError.invalid }
     guard meeting.transcript.utf16.count <= 200_000 else { throw GranolaError.tooLong }
     let session = URLSession(
-      configuration: configuration, delegate: GranolaTransport(), delegateQueue: nil)
+      configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
     defer { session.invalidateAndCancel() }
     func call<T: Decodable>(_ path: String, body: Data? = nil) async throws -> T {
       var request = URLRequest(

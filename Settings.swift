@@ -9,9 +9,11 @@ private final class AgendaList: NSStackView {
 @MainActor
 final class Settings: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
   enum Page: Int, CaseIterable {
-    case general, calendars, speech, granola
-    var title: String { ["General", "Calendars", "Transcription", "Granola"][rawValue] }
-    var symbol: String { ["gearshape", "calendar", "waveform", "text.bubble"][rawValue] }
+    case general, calendars, speech, granola, linear
+    var title: String { ["General", "Calendars", "Transcription", "Granola", "Linear"][rawValue] }
+    var symbol: String {
+      ["gearshape", "calendar", "waveform", "text.bubble", "checklist"][rawValue]
+    }
   }
 
   private unowned let app: Minuto
@@ -226,6 +228,14 @@ final class Settings: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTable
       hint(configured ? "Granola defaults" : "Key setup")
       content.addArrangedSubview(label("Privacy", size: 15, weight: .semibold))
       hint("Cloud disclosure")
+    case .linear:
+      let configured = app.linear.keys.read() != nil
+      let button = NSButton(title: strings["Linear API…"], target: nil, action: nil)
+      group(
+        row(configured ? "Saved key" : "Missing key", button, action: #selector(configureLinear)))
+      hint(configured ? "Linear import hint" : "Linear setup")
+      content.addArrangedSubview(label("Privacy", size: 15, weight: .semibold))
+      hint("Linear privacy")
     }
   }
 
@@ -319,6 +329,16 @@ final class Settings: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTable
   @objc private func configureKey() {
     app.notebook.configure()
     render()
+  }
+  @objc private func configureLinear() {
+    let create = NSButton(
+      title: strings["Create Linear key"], target: self, action: #selector(openLinearKeys))
+    app.checklistPanel?.cancelImport()
+    app.linear.keys.configure(strings, create: create, dialog: app.linearDialog)
+    render()
+  }
+  @objc private func openLinearKeys() {
+    _ = app.open(URL(string: "https://linear.app/settings/account/security")!)
   }
   func updateKeyAccess() { keyButton.isEnabled = app.notebook.state == .idle }
 }

@@ -58,19 +58,25 @@ enum Calls {
       return nil
     }
   }
+  // Older versions of NSDataDetector infer HTTP for links without a scheme.
+  static func meetingLink(_ result: NSTextCheckingResult, in text: String) -> URL? {
+    if let url = result.url {
+      if provider(url) != nil { return url }
+      if url.scheme == "http", let raw = Range(result.range, in: text),
+        !text[raw].lowercased().hasPrefix("http:"),
+        let secure = URL(string: "https://" + text[raw]), provider(secure) != nil
+      {
+        return secure
+      }
+    }
+    return nil
+  }
+
   static func find(_ fields: [String?]) -> URL? {
     for field in fields {
       guard let text = field?.replacingOccurrences(of: "&amp;", with: "&") else { continue }
       for result in detector.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-        if let url = result.url {
-          if provider(url) != nil { return url }
-          if url.scheme == "http", let raw = Range(result.range, in: text),
-            !text[raw].lowercased().hasPrefix("http:"),
-            let secure = URL(string: "https://" + text[raw]), provider(secure) != nil
-          {
-            return secure
-          }
-        }
+        if let link = meetingLink(result, in: text) { return link }
       }
     }
     return nil

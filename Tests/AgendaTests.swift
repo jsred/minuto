@@ -59,6 +59,10 @@ func agendaTests() {
     assert(Calls.provider(URL(string: link)!) == name)
   }
   assert(Calls.find(["meet.google.com/abc-defg-hij"])?.scheme == "https")
+  let bare = "meet.google.com/abc-defg-hij"
+  let legacy = NSTextCheckingResult.linkCheckingResult(
+    range: NSRange(bare.startIndex..., in: bare), url: URL(string: "http://" + bare)!)
+  assert(Calls.meetingLink(legacy, in: bare)?.absoluteString == "https://" + bare)
   assert(Calls.find(["https://zoom.us/"]) == nil)
   assert(Calls.provider(URL(string: "https://zoom.us:8800/j/123")!) == nil)
 }

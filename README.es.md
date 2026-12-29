@@ -24,6 +24,7 @@ Abrí **Minuto** desde Finder o Spotlight, o elegí **Configuración…** en la 
 - **Calendarios** muestra los calendarios agrupados por cuenta. Marcá los que querés ver en la agenda.
 - **Transcripción** permite elegir el idioma predeterminado de las reuniones y si se incluye el audio de la Mac. Podés cambiar ambos antes de cada reunión.
 - **Granola** permite administrar la clave personal y elegir si la opción de enviar la transcripción para generar el resumen aparece marcada.
+- **Linear** permite conectar una clave de solo lectura para elegir issues desde Tareas de hoy.
 
 ## Primeros pasos
 
@@ -48,6 +49,14 @@ Elegí **Entrar a Google Meet** en la parte superior del menú. El nombre cambia
 Abrí **Tareas de hoy** en el menú de Minuto o presioná <kbd>⌘</kbd> <kbd>T</kbd> con el menú abierto. Escribí una tarea y presioná <kbd>Enter</kbd> para agregarla. Marcá la casilla cuando la termines. El menú muestra cuántas completaste del total.
 
 Hacé clic en el texto para editarlo o en la papelera para eliminar la tarea. Usá las flechas para revisar días anteriores o planificar los próximos. Cada día tiene su propia lista y los pendientes quedan en su fecha original.
+
+### Agregar issues de Linear
+
+1. En **Configuración… → Linear → API de Linear…**, elegí **Crear clave en Linear**. En [Security & Access](https://linear.app/settings/account/security), creá una clave personal con solo el permiso **Read**. Podés limitarla a los equipos que te interesan.
+2. Pegá la clave en Minuto y elegí **Guardar**. Queda en el Llavero de la Mac. **Desconectar** quita la clave local y conserva las tareas que ya agregaste. Para revocarla, usá Linear.
+3. Abrí **Tareas de hoy → Linear…**. Minuto consulta los issues abiertos que tenés asignados. Buscá por título o identificador, marcá uno o varios y elegí **Agregar**. El destino es el día que estás viendo. Si ya agregaste un issue a ese día, aparece marcado y no se duplica.
+
+Hacé clic en el identificador de una tarea para abrir el issue en Linear. Minuto guarda el título, los identificadores y el enlace de los issues que elegís. Las tareas son copias locales. Editarlas, completarlas o eliminarlas no cambia nada en Linear. Los cambios posteriores en Linear tampoco modifican la copia.
 
 ## Transcribir y tomar notas
 
@@ -113,7 +122,7 @@ Minuto usa Swift, AppKit y EventKit. Instalá las herramientas de línea de coma
 
 La compilación verifica la descarga de una versión fija de Sparkle y genera `build/Minuto.app`. Las pruebas usan eventos simulados, preferencias aisladas y un portapapeles temporal. Podés ejecutarlas sin cuenta de Google ni permisos de Calendarios.
 
-Para compilar necesitás el SDK de macOS 26 o posterior. Las pruebas simulan los dispositivos, los permisos, los modelos, el Llavero y la API de Granola. No requieren claves ni envían reuniones. Como verificación adicional en macOS 26 o posterior, `./Tests/speech.sh` usa las voces Paulina y Samantha de macOS para probar ambos canales con SpeechAnalyzer real. Puede descargar idiomas de Apple. No abre el micrófono ni escucha otras apps. Elimina el audio sintético temporal al terminar.
+Para compilar necesitás el SDK de macOS 26 o posterior. Las pruebas simulan los dispositivos, los permisos, los modelos, el Llavero y las API de Granola y Linear. No requieren claves ni envían reuniones. Como verificación adicional en macOS 26 o posterior, `./Tests/speech.sh` usa las voces Paulina y Samantha de macOS para probar ambos canales con SpeechAnalyzer real. Puede descargar idiomas de Apple. No abre el micrófono ni escucha otras apps. Elimina el audio sintético temporal al terminar.
 
 [GitHub Actions](https://github.com/jsred/minuto/actions/workflows/ci.yml) ejecuta ambos comandos en cada push y pull request. Las pruebas exigen un 100 % de cobertura de líneas, funciones y regiones en los archivos Swift de la app. Abrí `build/coverage/html/index.html` o descargá el informe **coverage** desde GitHub Actions.
 

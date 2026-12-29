@@ -70,10 +70,10 @@
 "Input overflow" = "La transcripción se atrasó y se perdió parte del audio. Cerrá las apps que consuman muchos recursos y elegí Reanudar.";
 "Granola API…" = "API de Granola…";
 "Connect Granola" = "Conectar Granola";
-"Replace key" = "Cambiar clave de Granola";
+"Replace Granola key" = "Cambiar clave de Granola";
 "Create Granola key" = "Crear clave en Granola";
 "Cannot open Granola" = "No se pudo abrir Granola. Abrí la app de Granola y andá a Connect → Personal API keys.";
-"Key instructions" = "En Granola, elegí «Create new key» y marcá solo «Personal notes». Pegá la clave acá para guardarla en el Llavero de la Mac. Desconectar quita la clave local sin revocarla en Granola.";
+"Granola key instructions" = "En Granola, elegí «Create new key» y marcá solo «Personal notes». Pegá la clave acá para guardarla en el Llavero de la Mac. Desconectar quita la clave local sin revocarla en Granola.";
 "Save" = "Guardar";
 "Disconnect" = "Desconectar";
 "Use Granola" = "Enviar a Granola al finalizar";
@@ -84,7 +84,7 @@
 "Send confirmation" = "Confirmá que todos aceptaron compartir el texto con Granola. El nuevo resumen reemplazará al actual.";
 "Granola pending" = "Granola está preparando el resumen…";
 "Granola credentials" = "Revisá la clave personal de Granola y su acceso a «Personal notes».";
-"Granola keychain" = "No se pudo actualizar la clave en el Llavero.";
+"Keychain error" = "No se pudo actualizar la clave en el Llavero.";
 "Granola invalid" = "Granola necesita una transcripción válida y con suficiente texto.";
 "Granola too long" = "La transcripción supera los 200.000 caracteres que permite Granola. No se envió.";
 "Granola quota" = "Alcanzaste un límite de solicitudes o la cuota diaria de Granola.";
@@ -119,3 +119,25 @@
 "Add" = "Agregar";
 "Delete task" = "Eliminar tarea";
 "No tasks for this day" = "No hay tareas para este día";
+
+"Linear" = "Linear";
+"Linear API…" = "API de Linear…";
+"Connect Linear" = "Conectar Linear";
+"Replace Linear key" = "Cambiar clave de Linear";
+"Create Linear key" = "Crear clave en Linear";
+"Linear key instructions" = "En Security & Access, creá una clave personal con permiso de lectura (Read) y pegala acá. Desconectar quita la clave del Llavero de esta Mac. Podés revocarla en Linear.";
+"Linear setup" = "Para ver tus issues asignados en Tareas de hoy, abrí «API de Linear…» y creá una clave personal de solo lectura.";
+"Linear import hint" = "Abrí Tareas de hoy → Linear… y elegí los issues que querés agregar al día que estás viendo.";
+"Linear privacy" = "Minuto consulta tus issues abiertos cuando abrís el selector. Solo guarda en esta Mac el título, los identificadores y el enlace de los que agregás. Editar, completar o eliminar tareas no modifica Linear.";
+"Linear credentials" = "Revisá tu clave personal y el permiso de lectura en Configuración → Linear.";
+"Linear quota" = "Alcanzaste el límite de solicitudes de Linear. Volvé a intentarlo más tarde.";
+"Linear failed" = "No se pudieron cargar tus issues. Revisá la conexión y volvé a intentarlo.";
+"Loading…" = "Cargando…";
+"My Linear issues" = "Mis issues de Linear";
+"Linear destination" = "Elegí qué issues agregar a la lista del %@. Los cambios quedan en Minuto.";
+"Search issues" = "Buscar por título o identificador";
+"No matching issues" = "No se encontraron coincidencias";
+"Already added" = "Ya agregado a este día";
+"No Linear issues" = "No tenés issues abiertos asignados en los equipos a los que tiene acceso la clave.";
+"Open in Linear" = "Abrir en Linear";
+"Cannot open Linear" = "No se pudo abrir el enlace del issue en Linear.";

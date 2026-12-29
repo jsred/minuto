@@ -70,10 +70,10 @@
 "Input overflow" = "Transcription fell behind and some audio was lost. Close resource-intensive apps and choose Resume.";
 "Granola API…" = "Granola API…";
 "Connect Granola" = "Connect Granola";
-"Replace key" = "Replace Granola key";
+"Replace Granola key" = "Replace Granola key";
 "Create Granola key" = "Create key in Granola";
 "Cannot open Granola" = "Couldn’t open Granola. Open the Granola app and go to Connect → Personal API keys.";
-"Key instructions" = "In Granola, choose “Create new key” and select only “Personal notes”. Paste the key here to save it in this Mac’s Keychain. Disconnect removes the local key without revoking it in Granola.";
+"Granola key instructions" = "In Granola, choose “Create new key” and select only “Personal notes”. Paste the key here to save it in this Mac’s Keychain. Disconnect removes the local key without revoking it in Granola.";
 "Save" = "Save";
 "Disconnect" = "Disconnect";
 "Use Granola" = "Send to Granola when finished";
@@ -84,7 +84,7 @@
 "Send confirmation" = "Confirm that everyone agreed to send the transcript to Granola. The new summary will replace the current one.";
 "Granola pending" = "Granola is preparing the summary…";
 "Granola credentials" = "Check your Granola personal key and its Personal notes access.";
-"Granola keychain" = "Could not update the key in Keychain.";
+"Keychain error" = "Could not update the key in Keychain.";
 "Granola invalid" = "Granola needs a valid transcript with enough speech.";
 "Granola too long" = "This transcript exceeds Granola’s 200,000 character limit. Nothing was sent.";
 "Granola quota" = "Granola’s request or daily import limit was reached.";
@@ -119,3 +119,25 @@
 "Add" = "Add";
 "Delete task" = "Delete task";
 "No tasks for this day" = "No tasks for this day";
+
+"Linear" = "Linear";
+"Linear API…" = "Linear API…";
+"Connect Linear" = "Connect Linear";
+"Replace Linear key" = "Replace Linear key";
+"Create Linear key" = "Create key in Linear";
+"Linear key instructions" = "In Security & Access, create a personal API key with Read permission and paste it here. Disconnect removes the key from this Mac’s Keychain. You can revoke it in Linear.";
+"Linear setup" = "To see assigned issues in Today’s Tasks, open Linear API… and create a read-only personal key.";
+"Linear import hint" = "Open Today’s Tasks → Linear… and choose issues to add to the day you’re viewing.";
+"Linear privacy" = "Minuto requests your open issues when you open the picker. It saves only the title, identifiers and link for issues you add on this Mac. Editing, completing or deleting tasks leaves Linear unchanged.";
+"Linear credentials" = "Check your personal API key and Read permission in Settings → Linear.";
+"Linear quota" = "Linear’s request limit was reached. Try again later.";
+"Linear failed" = "Couldn’t load your issues. Check your connection and try again.";
+"Loading…" = "Loading…";
+"My Linear issues" = "My Linear issues";
+"Linear destination" = "Choose issues to add to %@. Changes in Minuto stay on this Mac.";
+"Search issues" = "Search by title or identifier";
+"No matching issues" = "No matching issues";
+"Already added" = "Already added to this day";
+"No Linear issues" = "You have no open issues assigned to you in teams this key can access.";
+"Open in Linear" = "Open in Linear";
+"Cannot open Linear" = "Couldn’t open the issue link in Linear.";

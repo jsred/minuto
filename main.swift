@@ -17,6 +17,8 @@ import Sparkle
   let menu = NSMenu()
   var defaults = UserDefaults.standard
   private lazy var strings = Localization(defaults.string(forKey: "language"))
+  var linear = Linear()
+  var linearDialog: (NSAlert) -> NSApplication.ModalResponse = NSAlert.runModalResponse
   private(set) var checklistPanel: ChecklistPanel?
   private(set) var calendars = [EKCalendar]()
   private(set) var selected = Set<String>()
@@ -330,7 +332,7 @@ import Sparkle
 
   @objc func showTasks() {
     if checklistPanel == nil {
-      checklistPanel = ChecklistPanel(defaults: defaults, strings: strings, now: now)
+      checklistPanel = ChecklistPanel(app: self, strings: strings)
     }
     checklistPanel?.show()
   }

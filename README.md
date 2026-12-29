@@ -24,6 +24,7 @@ Open **Minuto** from Finder or Spotlight, or choose **Settings…** from the men
 - **Calendars** shows calendars by account. Select the ones you want in your agenda.
 - **Transcription** sets the default meeting language and whether to include Mac audio. You can change both before each meeting.
 - **Granola** lets you manage the personal API key and decide whether to preselect sending transcripts for summaries.
+- **Linear** lets you connect a read-only key to pick issues from Today’s Tasks.
 
 ## Get started
 
@@ -48,6 +49,14 @@ Choose **Join Google Meet** at the top of the menu. The label changes to match t
 Choose **Today’s Tasks** or press <kbd>⌘</kbd> <kbd>T</kbd> while the Minuto menu is open. Type a task and press <kbd>Return</kbd> to add it. Check it off when you’re done. The menu shows how many tasks you’ve completed out of the total.
 
 Click a title to edit it or the trash icon to delete the task. Use the arrows to review past days or plan ahead. Each day has its own list. Unfinished tasks stay on their original date.
+
+### Add issues from Linear
+
+1. In **Settings… → Linear → Linear API…**, choose **Create key in Linear**. Under [Security & Access](https://linear.app/settings/account/security), create a personal API key with just the **Read** permission. You can limit it to specific teams.
+2. Paste the key into Minuto and choose **Save**. It stays in your Mac’s Keychain. **Disconnect** removes the local key and keeps tasks you’ve already added. Revoke the key in Linear if needed.
+3. Open **Today’s Tasks → Linear…**. Minuto fetches open issues assigned to you. Search by title or identifier, check one or more issues and choose **Add**. They go on the day you’re viewing. Issues already added to that day appear checked to prevent duplicates.
+
+Click a task’s identifier to open the issue in Linear. Minuto saves the title, identifiers and link for each issue you choose. Tasks are local copies. Editing, completing or deleting them leaves Linear unchanged. Later changes in Linear also leave the local copy unchanged.
 
 ## Transcribe and take notes
 
@@ -113,7 +122,7 @@ Minuto uses Swift, AppKit and EventKit. Install Xcode Command Line Tools, then r
 
 The build verifies a pinned Sparkle download and creates `build/Minuto.app`. Tests use simulated events, isolated preferences and a temporary clipboard. They require no Google account or calendar permissions.
 
-Build with the macOS 26 SDK or later. The suite simulates devices, permissions, speech models, Keychain and the Granola API. It requires no keys and uploads no meetings. For a separate check on macOS 26 or later, `./Tests/speech.sh` uses the Paulina and Samantha system voices to exercise both channels with real SpeechAnalyzer models. It may download Apple language assets. It never opens the microphone or listens to other apps and removes temporary synthetic audio on exit.
+Build with the macOS 26 SDK or later. The suite simulates devices, permissions, speech models, Keychain and the Granola and Linear APIs. It requires no keys and uploads no meetings. For a separate check on macOS 26 or later, `./Tests/speech.sh` uses the Paulina and Samantha system voices to exercise both channels with real SpeechAnalyzer models. It may download Apple language assets. It never opens the microphone or listens to other apps and removes temporary synthetic audio on exit.
 
 [GitHub Actions](https://github.com/jsred/minuto/actions/workflows/ci.yml) runs both commands on every push and pull request. Tests require 100% line, function and region coverage across the app’s Swift files. Open `build/coverage/html/index.html` locally or download the **coverage** artifact from CI.
 

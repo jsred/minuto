@@ -4,6 +4,7 @@ struct Checklist {
   struct Item: Codable {
     var title: String
     var done = false
+    var linear: Linear.Issue.Reference?
   }
 
   let key: String
@@ -60,11 +61,15 @@ private final class TaskWindow: NSPanel {
   }
 }
 
-private final class TaskRows: NSStackView {
+final class TaskRows: NSStackView {
   override var isFlipped: Bool { true }
 }
 
-final class ChecklistPanel: NSObject {
+@MainActor
+final class ChecklistPanel: NSObject, NSWindowDelegate {
+  private unowned let app: Minuto
+  private let linear = NSButton()
+  private var loading: Task<Void, Never>?
   let window: NSPanel = TaskWindow(
     contentRect: NSRect(x: 0, y: 0, width: 400, height: 356),
     styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -83,14 +88,16 @@ final class ChecklistPanel: NSObject {
   private var list: Checklist
   private var followsToday = true
 
-  init(defaults: UserDefaults, strings: Localization, now: @escaping () -> Date) {
-    self.defaults = defaults
+  init(app: Minuto, strings: Localization) {
+    self.app = app
+    self.defaults = app.defaults
     self.strings = strings
-    self.now = now
+    self.now = app.now
     day = now()
     list = Checklist(day: day, defaults: defaults)
     super.init()
     window.isReleasedWhenClosed = false
+    window.delegate = self
     window.center()
     window.setFrameAutosaveName("Checklist")
     date.font = .systemFont(ofSize: 14, weight: .semibold)
@@ -116,7 +123,10 @@ final class ChecklistPanel: NSObject {
     add.bezelStyle = .rounded
     add.target = self
     add.action = #selector(addTask)
-    let entry = NSStackView(views: [input, add])
+    linear.bezelStyle = .rounded
+    linear.target = self
+    linear.action = #selector(importLinear)
+    let entry = NSStackView(views: [input, add, linear])
 
     rows.orientation = .vertical
     rows.alignment = .leading
@@ -163,6 +173,8 @@ final class ChecklistPanel: NSObject {
 
   private func select(_ day: Date) {
     window.makeFirstResponder(nil)
+    cancelImport()
+    linear.toolTip = strings["My Linear issues"]
     self.day = day
     list = Checklist(day: day, defaults: defaults)
     followsToday = list.key == Checklist.key(for: now())
@@ -220,6 +232,14 @@ final class ChecklistPanel: NSObject {
       remove.tag = index
       controls.append((check, title))
       let row = NSStackView(views: [check, title, remove])
+      if let ref = item.linear {
+        let link = NSButton(title: ref.identifier, target: self, action: #selector(openIssue))
+        link.tag = index
+        link.bezelStyle = .inline
+        link.toolTip = strings["Open in Linear"]
+        link.setAccessibilityLabel(strings["Open in Linear"] + " " + ref.identifier)
+        row.insertArrangedSubview(link, at: 1)
+      }
       rows.addArrangedSubview(row)
       row.widthAnchor.constraint(equalTo: rows.widthAnchor, constant: -6).isActive = true
     }
@@ -233,12 +253,74 @@ final class ChecklistPanel: NSObject {
     let title = clean(input)
     guard !title.isEmpty else { return }
     window.makeFirstResponder(input)
-    list.items.append(.init(title: title))
     input.stringValue = ""
+    append([.init(title: title)])
+  }
+
+  private func append(_ items: [Checklist.Item]) {
+    list.items.append(contentsOf: items)
     render()
     window.contentView?.layoutSubtreeIfNeeded()
     let last = rows.arrangedSubviews.last!
     last.scrollToVisible(last.bounds)
+  }
+
+  func windowWillClose(_ notification: Notification) { cancelImport() }
+
+  func cancelImport() {
+    loading?.cancel()
+    loading = nil
+    linear.title = "Linear…"
+    linear.isEnabled = true
+  }
+
+  @objc private func importLinear() {
+    window.makeFirstResponder(nil)
+    guard let key = app.linear.keys.read() else {
+      app.showSettings()
+      app.settings?.navigation.selectRowIndexes(
+        [Settings.Page.linear.rawValue], byExtendingSelection: false)
+      return
+    }
+    linear.title = strings["Loading…"]
+    linear.isEnabled = false
+    loading = Task {
+      let result: Result<[Linear.Issue], Error>
+      do { result = .success(try await app.linear.assignedIssues(key: key)) } catch {
+        result = .failure(error)
+      }
+      guard !Task.isCancelled else { return }
+      loading = nil
+      linear.title = "Linear…"
+      linear.isEnabled = true
+      switch result {
+      case .success(let issues) where !issues.isEmpty:
+        window.makeFirstResponder(nil)
+        let picker = LinearPicker(
+          issues: issues, existing: Set(list.items.compactMap { $0.linear?.id }),
+          day: strings.day.string(from: day), strings: strings)
+        let selected = picker.choose(app.linearDialog)
+        if !selected.isEmpty {
+          append(selected.map { .init(title: $0.title, linear: $0.reference) })
+        }
+      case .success: warn("No Linear issues")
+      case .failure(let error): warn((error as? Linear.Failure ?? .failed).rawValue)
+      }
+    }
+  }
+
+  private func warn(_ message: String) {
+    let alert = NSAlert()
+    alert.messageText = "Linear"
+    alert.informativeText = strings[message]
+    _ = app.linearDialog(alert)
+  }
+
+  @objc private func openIssue(_ sender: NSButton) {
+    guard let url = list.items[sender.tag].linear?.url, url.scheme == "https",
+      url.host == "linear.app", url.user == nil, url.password == nil, url.port == nil,
+      url.path.contains("/issue/"), app.open(url)
+    else { return warn("Cannot open Linear") }
   }
 
   @objc private func rename(_ sender: NSTextField) {
